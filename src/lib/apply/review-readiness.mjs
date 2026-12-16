@@ -10,9 +10,11 @@ export function reviewReadiness({ fields = [], answers = {}, steps = [], issues 
     .filter(f => (/resume|résumé|\bcv\b|curriculum|currículum|lebenslauf/i.test(f.label || '') && !cvAttached)
       || (/cover\s*letter|letter\s*of\s*interest|motivation\s*letter/i.test(f.label || '') && !coverAttached))
     .map(f => f.label || 'required file'))];
+  const provided = answers && typeof answers === 'object' ? answers : {};
+  const hasAnswer = value => value !== undefined && value !== null && String(value).trim() !== '';
   const missingRequiredAnswers = [...new Set(fields.filter(f => f.required && f.type !== 'file')
     .filter(f => !(f.type === 'checkbox' && CONSENT.test(f.label || '')))
-    .filter(f => !(answers[f.id] || '').trim()).map(f => f.label || 'required answer'))];
+    .filter(f => !hasAnswer(provided[f.id])).map(f => f.label || 'required answer'))];
   const reviewHasBlockingIssue = issues.some(i => {
     // A hard block must never be waived merely because a CAPTCHA also exists.
     if (i.level === 'block') return true;

@@ -25,6 +25,14 @@ test('required answers block but per-application consent stays a deliberate user
   assert.equal(reviewReadiness({ fields: [field], answers: { country: 'United States' } }).reviewBlocked, false);
   assert.equal(reviewReadiness({ fields: [{ id: 'consent', label: 'I agree to the privacy terms', type: 'checkbox', required: true }] }).reviewBlocked, false);
 });
+test('required answers handle non-string values, zero and missing answer maps safely', () => {
+  const years = { id: 'years', label: 'Years of experience', type: 'number', required: true };
+  const authorized = { id: 'auth', label: 'Authorized to work', type: 'checkbox', required: true };
+  assert.equal(reviewReadiness({ fields: [years], answers: { years: 0 } }).reviewBlocked, false);
+  assert.equal(reviewReadiness({ fields: [authorized], answers: { auth: true } }).reviewBlocked, false);
+  assert.equal(reviewReadiness({ fields: [years], answers: { years: null } }).reviewBlocked, true);
+  assert.equal(reviewReadiness({ fields: [years, authorized], answers: null }).reviewBlocked, true);
+});
 test('CAPTCHA manual attachment remains prepared, not a bypass for hard blocks', () => {
   const issues = [captcha, { level: 'warn', code: 'missing-application-packet', message: 'Resume must be attached manually.' }];
   const state = reviewReadiness({ fields: [resume], issues });
